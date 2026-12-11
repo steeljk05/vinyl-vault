@@ -1,0 +1,22 @@
+VINYL VAULT - primera versión
+
+Qué incluye:
+- Búsqueda de álbumes por artista o título mediante iTunes Search API.
+- Recuperación automática de portadas cuando el álbum está disponible en ese catálogo.
+- Añadir álbumes a colección o lista de deseos.
+- Alta manual para discos que no aparezcan.
+- Edición, filtros, estadísticas básicas.
+- Exportación e importación de copia de seguridad JSON.
+- Almacenamiento local en el navegador del dispositivo.
+
+IMPORTANTE:
+1. Esta versión guarda los datos en el almacenamiento local del navegador. No borres los datos del sitio/navegador sin exportar antes una copia.
+2. La búsqueda necesita Internet y depende del catálogo de iTunes. No es tan exhaustivo como Discogs, especialmente para ediciones pequeñas o metal underground.
+3. Para instalarla como PWA en Android, los archivos deben estar publicados en un alojamiento HTTPS (por ejemplo, GitHub Pages). Abrir index.html directamente permite probar la interfaz, pero no instala la PWA.
+4. La sincronización entre dispositivos no está incluida todavía.
+
+Prueba:
+- Abre index.html en un navegador moderno.
+- Busca un artista o álbum.
+- Pulsa Añadir.
+- Usa Exportar para guardar una copia de seguridad.

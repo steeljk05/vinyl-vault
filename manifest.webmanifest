@@ -1,0 +1,9 @@
+{
+  "name": "Vinyl Vault",
+  "short_name": "Vinyl Vault",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#111111",
+  "icons": []
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Vinyl Vault</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--text:#f4f0e8;--muted:#aaa397;--accent:#d9a441;--line:#343434;--danger:#d36b60}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px clamp(16px,4vw,48px) 18px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#1d1b18,#101010)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:50%;border:7px solid #d9a441;background:repeating-radial-gradient(circle,#111 0 2px,#777 3px 4px);box-shadow:0 0 0 2px #111}
+h1{font-size:23px;letter-spacing:.08em;margin:0;text-transform:uppercase}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:1180px;margin:auto;padding:22px clamp(14px,3vw,32px) 60px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+button,.button,select,input{font:inherit}button,.button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#17130c;font-weight:700}
+button.active{border-color:var(--accent);color:var(--accent)}
+button:hover,.button:hover{filter:brightness(1.12)}
+.searchrow{display:flex;gap:8px;flex:1;min-width:min(100%,300px)}
+input,select{background:#151515;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+#query{flex:1;width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:12px}.stat b{display:block;font-size:23px}.stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px}.sectionhead h2{font-size:18px;margin:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.cover{aspect-ratio:1/1;background:#292929;display:flex;align-items:center;justify-content:center;color:#777;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.info{padding:10px}.artist{font-size:12px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.album{font-weight:650;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:6px;padding:0 10px 10px}.actions button{font-size:12px;padding:6px 8px;flex:1}
+.empty{padding:35px 18px;text-align:center;border:1px dashed #444;border-radius:14px;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
+.result{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.result .cover{width:100%}.result .info{flex:1}.result button{margin:0 9px 10px}
+.note{color:var(--muted);font-size:12px;margin:8px 0}
+dialog{background:#1b1b1b;color:var(--text);border:1px solid #555;border-radius:16px;width:min(520px,calc(100% - 24px));padding:20px}
+dialog::backdrop{background:#000b}.form{display:grid;gap:10px}.form label{display:grid;gap:5px;color:var(--muted);font-size:13px}.form input,.form select{width:100%}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modalhead h3{margin:0}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+@media(max-width:540px){.stats{gap:7px}.stat{padding:10px}.stat b{font-size:19px}.grid,.results{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .searchrow{order:2;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo"></div><div><h1>Vinyl Vault</h1><p>Tu colección, siempre a mano.</p></div></div></header>
+<main>
+ <div class="toolbar">
+  <div class="searchrow"><input id="query" placeholder="Busca un grupo o un álbum…" autocomplete="off"><button class="primary" id="searchBtn">Buscar</button></div>
+  <button id="manualBtn">＋ Añadir manualmente</button>
+  <button id="exportBtn">Exportar</button>
+  <button id="importBtn">Importar</button><input id="importFile" type="file" accept="application/json" hidden>
+ </div>
+ <div id="searchArea" hidden><div class="sectionhead"><h2>Resultados de búsqueda</h2><button id="closeSearch">Cerrar</button></div><p class="note">Resultados de iTunes. Si no aparece una edición, puedes añadirla manualmente.</p><div id="results" class="results"></div></div>
+ <div class="stats">
+  <div class="stat"><b id="ownedCount">0</b><span>En colección</span></div>
+  <div class="stat"><b id="wishCount">0</b><span>Lista de deseos</span></div>
+  <div class="stat"><b id="artistCount">0</b><span>Artistas</span></div>
+ </div>
+ <div class="sectionhead"><h2>Mi biblioteca</h2><span class="meta" id="shownCount"></span></div>
+ <div class="filters">
+  <button class="active" data-filter="owned">Mi colección</button><button data-filter="wish">Lista de deseos</button><button data-filter="all">Todo</button>
+  <select id="sort"><option value="recent">Añadidos recientemente</option><option value="artist">Artista A-Z</option><option value="album">Álbum A-Z</option><option value="year">Año</option></select>
+  <input id="filterText" placeholder="Filtrar mi biblioteca…" style="flex:1;min-width:150px">
+ </div>
+ <div id="library" class="grid"></div>
+</main>
+<footer>Los datos se guardan en este dispositivo. Exporta una copia de seguridad de vez en cuando.</footer>
+<dialog id="editDialog"><div class="modalhead"><h3 id="dialogTitle">Editar disco</h3><button id="closeDialog">✕</button></div>
+ <form id="editForm" class="form">
+  <label>Artista / grupo<input id="fArtist" required></label>
+  <label>Álbum<input id="fAlbum" required></label>
+  <label>Año<input id="fYear" inputmode="numeric" placeholder="Ej. 2005"></label>
+  <label>Género<input id="fGenre" placeholder="Ej. Black Metal"></label>
+  <label>Formato<select id="fFormat"><option>LP</option><option>2LP</option><option>EP</option><option>7"</option><option>10"</option><option>12"</option><option>CD</option><option>Digital</option><option>Otro</option></select></label>
+  <label>Estado<select id="fStatus"><option value="owned">En mi colección</option><option value="wish">Lista de deseos</option></select></label>
+  <label>URL de portada (opcional)<input id="fCover" placeholder="https://…"></label>
+  <label>Notas<textarea id="fNotes" rows="2" style="background:#151515;color:#fff;border:1px solid #444;border-radius:10px;padding:10px"></textarea></label>
+  <input id="fId" type="hidden">
+  <button class="primary" type="submit">Guardar disco</button>
+ </form></dialog>
+<script>
+const KEY='vinyl-vault-records-v1';
+let records=load(), currentFilter='owned';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function id(){return 'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function cover(url){return url?`<img loading="lazy" src="${esc(url)}" onerror="this.parentElement.textContent='Sin portada'">`:'Sin portada'}
+function render(){
+ const owned=records.filter(x=>x.status==='owned'),wish=records.filter(x=>x.status==='wish');
+ document.getElementById('ownedCount').textContent=owned.length;document.getElementById('wishCount').textContent=wish.length;
+ document.getElementById('artistCount').textContent=new Set(owned.map(x=>x.artist.toLowerCase())).size;
+ const term=document.getElementById('filterText').value.toLowerCase();
+ let list=records.filter(x=>currentFilter==='all'||x.status===currentFilter).filter(x=>(x.artist+' '+x.album+' '+(x.genre||'')).toLowerCase().includes(term));
+ const sort=document.getElementById('sort').value;
+ list.sort((a,b)=>sort==='artist'?a.artist.localeCompare(b.artist):sort==='album'?a.album.localeCompare(b.album):sort==='year'?(a.year||9999)-(b.year||9999):(b.added||0)-(a.added||0));
+ document.getElementById('shownCount').textContent=list.length+' discos';
+ const root=document.getElementById('library');
+ root.innerHTML=list.length?list.map(x=>`<article class="card"><div class="cover">${cover(x.cover)}</div><div class="info"><div class="artist">${esc(x.artist)}</div><div class="album" title="${esc(x.album)}">${esc(x.album)}</div><div class="meta">${esc(x.year||'Año desconocido')} · ${esc(x.format||'LP')}</div></div><div class="actions"><button data-edit="${x.id}">Editar</button><button data-del="${x.id}">×</button></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">Tu estantería está esperando sus primeros discos.<br>Busca un álbum arriba o añádelo manualmente.</div>';
+}
+function showEdit(x={}){document.getElementById('dialogTitle').textContent=x.id?'Editar disco':'Añadir disco';for(const [idv,key] of Object.entries({fArtist:'artist',fAlbum:'album',fYear:'year',fGenre:'genre',fFormat:'format',fStatus:'status',fCover:'cover',fNotes:'notes',fId:'id'}))document.getElementById(idv).value=x[key]??({fFormat:'LP',fStatus:'owned'}[idv]||'');document.getElementById('editDialog').showModal()}
+document.getElementById('manualBtn').onclick=()=>showEdit();
+document.getElementById('closeDialog').onclick=()=>document.getElementById('editDialog').close();
+document.getElementById('editForm').onsubmit=e=>{e.preventDefault();let x={id:document.getElementById('fId').value||id(),artist:document.getElementById('fArtist').value.trim(),album:document.getElementById('fAlbum').value.trim(),year:document.getElementById('fYear').value.trim(),genre:document.getElementById('fGenre').value.trim(),format:document.getElementById('fFormat').value,status:document.getElementById('fStatus').value,cover:document.getElementById('fCover').value.trim(),notes:document.getElementById('fNotes').value.trim(),added:Date.now()};let i=records.findIndex(r=>r.id===x.id);if(i>=0){x.added=records[i].added;records[i]=x}else records.push(x);save();document.getElementById('editDialog').close()};
+document.getElementById('library').onclick=e=>{let ed=e.target.dataset.edit,del=e.target.dataset.del;if(ed){let x=records.find(r=>r.id===ed);showEdit(x)}if(del&&confirm('¿Eliminar este disco de tu biblioteca?')){records=records.filter(r=>r.id!==del);save()}};
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{currentFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(z=>z.classList.toggle('active',z===b));render()});
+document.getElementById('filterText').oninput=render;document.getElementById('sort').onchange=render;
+document.getElementById('closeSearch').onclick=()=>document.getElementById('searchArea').hidden=true;
+async function search(){
+ const q=document.getElementById('query').value.trim();if(!q)return;
+ const area=document.getElementById('searchArea'),root=document.getElementById('results');area.hidden=false;root.innerHTML='<div class="empty">Buscando álbumes…</div>';
+ try{
+  const url='https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=album&limit=40';
+  const res=await fetch(url);if(!res.ok)throw Error('No se pudo consultar el catálogo');const data=await res.json();
+  if(!data.results.length){root.innerHTML='<div class="empty">No se han encontrado álbumes. Prueba otro término o añádelo manualmente.</div>';return}
+  root.innerHTML=data.results.map(x=>{let image=(x.artworkUrl100||'').replace('100x100bb','600x600bb');let year=(x.releaseDate||'').slice(0,4);return `<article class="result"><div class="cover">${cover(image)}</div><div class="info"><div class="artist">${esc(x.artistName)}</div><div class="album">${esc(x.collectionName)}</div><div class="meta">${esc(year)} · ${esc(x.primaryGenreName||'')}</div></div><button class="primary" data-add='${esc(JSON.stringify({artist:x.artistName,album:x.collectionName,year,genre:x.primaryGenreName||'',cover:image}))}'>＋ Añadir</button></article>`}).join('');
+ }catch(err){root.innerHTML='<div class="empty">No se pudo conectar con el buscador. Comprueba tu conexión o añade el disco manualmente.</div>'}
+}
+document.getElementById('searchBtn').onclick=search;document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+document.getElementById('results').onclick=e=>{let raw=e.target.dataset.add;if(!raw)return;let x=JSON.parse(raw);let exists=records.some(r=>r.artist.toLowerCase()===x.artist.toLowerCase()&&r.album.toLowerCase()===x.album.toLowerCase());if(exists){alert('Ese álbum ya está en tu biblioteca.');return}records.push({...x,id:id(),format:'LP',status:'owned',notes:'',added:Date.now()});save();e.target.textContent='Añadido ✓';e.target.disabled=true};
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({app:'Vinyl Vault',version:1,records},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vinyl-vault-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());let incoming=Array.isArray(d)?d:d.records;if(!Array.isArray(incoming))throw Error();if(confirm(`¿Importar ${incoming.length} discos? Los registros con el mismo artista y álbum se omitirán.`)){for(let x of incoming){if(!records.some(r=>r.artist.toLowerCase()===String(x.artist).toLowerCase()&&r.album.toLowerCase()===String(x.album).toLowerCase()))records.push({...x,id:id()})}save();alert('Importación completada.')}}catch(err){alert('El archivo no parece una copia válida de Vinyl Vault.')}e.target.value=''};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
